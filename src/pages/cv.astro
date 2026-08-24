@@ -1,11 +1,14 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import portrait from '../assets/hiradfazeli.png';
 import {
   CERTIFICATIONS,
   EDUCATION,
   EXPERIENCE,
   LANGUAGES,
   PERSON,
+  PROJECTS,
   SKILLS,
 } from '../data/profile';
 import { breadcrumbNode, personRef } from '../lib/schema';
@@ -32,7 +35,17 @@ const schema = [
   description="Full CV of Hirad Fazeli — founder and developer of ZEEberton, Microsoft Certified Azure Administrator (AZ-104), 6+ years in network operations."
   schema={schema}
 >
-  <section class="section wrap">
+  <section class="section wrap cv-head">
+    <Image
+      src={portrait}
+      alt={PERSON.photo.alt}
+      widths={[220, 340]}
+      sizes="150px"
+      loading="eager"
+      class="cv-head__photo"
+    />
+
+    <div class="cv-head__id">
     <p class="label page__eyebrow">Curriculum Vitae</p>
     <h1 class="page__title">{PERSON.name}</h1>
     <p class="cv__role">{PERSON.jobTitle} &middot; Microsoft Certified Azure Administrator</p>
@@ -62,6 +75,7 @@ const schema = [
       Tip: press <kbd>Ctrl</kbd>&nbsp;/&nbsp;<kbd>&#8984;</kbd> + <kbd>P</kbd> to save this
       page as a PDF — it is formatted for print.
     </p>
+    </div>
   </section>
 
   {/* ------------------------------------------------------------------ summary */}
@@ -70,6 +84,40 @@ const schema = [
       <h2 id="summary">Profile</h2>
     </div>
     <p class="prose">{PERSON.summary}</p>
+  </section>
+
+  {/* ------------------------------------------------------------ selected work */}
+  <section class="section wrap" aria-labelledby="work">
+    <div class="section-head">
+      <h2 id="work">Selected work</h2>
+      <p class="label">{PROJECTS.length} projects</p>
+    </div>
+
+    {
+      PROJECTS.map((project, i) => (
+        <article class="cv-entry work-print reveal">
+          <div class="cv-entry__when">
+            <p class="mono cv-entry__num">{String(i + 1).padStart(2, '0')}</p>
+            <p class="mono">{project.period}</p>
+          </div>
+
+          <div class="cv-entry__what">
+            <h3 class="cv-entry__title">
+              {project.href ? (
+                <a class="u" href={project.href} target="_blank" rel="noopener">
+                  {project.name}
+                </a>
+              ) : (
+                project.name
+              )}
+            </h3>
+            <p class="cv-entry__org">{project.role}</p>
+            <p class="cv-entry__blurb">{project.blurb}</p>
+            <p class="cv-entry__tags mono">{project.tags.join(' · ')}</p>
+          </div>
+        </article>
+      ))
+    }
   </section>
 
   {/* --------------------------------------------------------------- experience */}
@@ -207,6 +255,40 @@ const schema = [
 </BaseLayout>
 
 <style>
+  .cv-head {
+    display: grid;
+    gap: clamp(1.5rem, 1rem + 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 40rem) {
+    .cv-head {
+      grid-template-columns: 10rem 1fr;
+    }
+  }
+
+  .cv-head__photo {
+    inline-size: 100%;
+    max-inline-size: 10rem;
+    block-size: auto;
+    border: 1px solid var(--rule);
+    filter: grayscale(1) contrast(1.05);
+  }
+
+  .cv-entry__num {
+    color: var(--brass);
+  }
+
+  .cv-entry__blurb {
+    color: var(--muted);
+    margin-top: 0.6rem;
+    max-width: var(--measure);
+  }
+
+  .cv-entry__tags {
+    margin-top: 0.6rem;
+  }
+
   .page__eyebrow {
     margin-bottom: 1.25rem;
   }

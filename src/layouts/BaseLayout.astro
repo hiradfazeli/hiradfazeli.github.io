@@ -65,8 +65,26 @@ const { title, description, image, type, noindex, schema } = Astro.props;
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Header />
+    {/*
+      Print scaffold. Inert on screen (every part is display:block, so this is
+      just a wrapper), but in print it becomes a real table: browsers repeat
+      thead/tfoot on every printed page AND reserve their height. That is the
+      only dependable way to keep a top and bottom margin on continuation pages
+      once @page margin is zero — and the margin has to be zero, because Chrome
+      refuses to paint any background into the @page margin band.
+    */}
     <main id="main">
-      <slot />
+      <table class="print-sheet">
+        <thead><tr><td><div class="print-pad"></div></td></tr></thead>
+        <tfoot><tr><td><div class="print-pad"></div></td></tr></tfoot>
+        <tbody>
+          <tr>
+            <td class="print-cell">
+              <slot />
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </main>
     <Footer />
 

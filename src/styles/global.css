@@ -285,6 +285,21 @@ a.u:focus-visible {
   margin-bottom: clamp(1.75rem, 1rem + 3vw, 3rem);
 }
 
+/* Print scaffold — see BaseLayout. Collapsed to plain blocks on screen so it
+   has no effect on layout; @media print turns it into a real table. */
+.print-sheet,
+.print-sheet > tbody,
+.print-sheet > tbody > tr,
+.print-sheet > tbody > tr > td {
+  display: block;
+  width: auto;
+}
+
+.print-sheet > thead,
+.print-sheet > tfoot {
+  display: none;
+}
+
 .skip {
   position: absolute;
   left: -9999px;
@@ -398,41 +413,57 @@ body > * {
 */
 @media print {
   /*
-    Without an explicit @page the export inherits whatever the browser's print
-    dialog happens to default to, which is usually cramped and varies per
-    machine. Fixing it here means "Save as PDF" from /cv/ produces the same,
-    properly padded document for everyone.
+    The printed page is the CV as a document: the site's own parchment palette,
+    not a monochrome reduction. Anyone who hits Ctrl+P on /cv/ should get the
+    same artefact as `npm run cv:pdf`.
+
+    margin:0 is required, not stylistic. Chrome only paints backgrounds inside
+    the page's content box, so ANY @page margin leaves a white band at the paper
+    edge that no background can fill. With the margin at zero the sheet is the
+    content box, and the padding comes back via the repeating thead/tfoot
+    spacers in BaseLayout.
   */
   @page {
     size: A4;
-    margin: 18mm 17mm 19mm;
+    margin: 0;
   }
 
   /*
     All four selectors are listed deliberately. The light-mode block uses
     `:root:not([data-theme])`, which outranks a bare `:root` on specificity —
-    so overriding only `:root` here would leave brass and parchment leaking
-    into the printed page regardless of source order.
+    so overriding only `:root` here would leave the dark palette in place for
+    anyone whose OS is set to light.
   */
   :root,
   :root:not([data-theme]),
   :root[data-theme='light'],
   :root[data-theme='dark'] {
-    --ink: #ffffff;
-    --ink-raised: #ffffff;
-    --parchment: #000000;
-    --muted: #333333;
-    --brass: #000000;
-    --rule: #999999;
-    --section-gap: 1.25rem;
+    --ink: #f6f2e9;
+    --ink-raised: #f6f2e9;
+    --parchment: #1a1c17;
+    --muted: #5c594e;
+    --brass: #7a5c2e;
+    --rule: #ddd5c3;
+    --section-gap: 6mm;
     --wrap: 100%;
+    --measure: 100%;
+  }
+
+  /* The colour hint must be on the root: the root background is what propagates
+     to the page canvas, and the canvas is what covers the sheet. */
+  html {
+    background: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   body {
-    background: #fff;
-    color: #000;
-    font-size: 10.5pt;
-    line-height: 1.4;
+    background: var(--ink);
+    color: var(--parchment);
+    font-size: 9.4pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   body::before,
@@ -443,35 +474,171 @@ body > * {
     display: none !important;
   }
 
+  /* Scaffold becomes a real table so thead/tfoot repeat per page. */
+  .print-sheet {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-sheet > thead {
+    display: table-header-group;
+  }
+  .print-sheet > tfoot {
+    display: table-footer-group;
+  }
+  .print-sheet > tbody {
+    display: table-row-group;
+  }
+  .print-sheet > tbody > tr {
+    display: table-row;
+  }
+  .print-sheet > tbody > tr > td.print-cell {
+    display: table-cell;
+    padding: 0 16mm;
+  }
+  .print-pad {
+    height: 16mm;
+  }
+
   .wrap {
     width: 100%;
   }
 
   .section {
-    padding-block: 0.6rem;
+    padding-block: 3mm;
   }
 
   h1 {
-    font-size: 22pt;
+    font-size: 26pt;
   }
   h2 {
-    font-size: 13pt;
+    font-size: 12.5pt;
   }
   h3 {
-    font-size: 11pt;
-  }
-
-  /* Expand link targets so a printed CV stays actionable. */
-  .print-url a[href^='http']::after {
-    content: ' (' attr(href) ')';
-    font-size: 8.5pt;
-    color: #555;
-    word-break: break-all;
+    font-size: 10.8pt;
   }
 
   .cv-entry,
-  .cv-group {
+  .cv-group,
+  .cert,
+  .work-print {
     break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /*
+    The screen type scale uses vw units, which resolve against the paper width
+    and come out far too large — the page ran to 7 sheets before this. These
+    pin print sizing to the same values the generated PDF uses so Ctrl+P and
+    `npm run cv:pdf` produce the same document.
+  */
+  .section-head {
+    padding-bottom: 1.4mm;
+    margin-bottom: 2.6mm;
+  }
+
+  .page__eyebrow {
+    margin-bottom: 1.5mm;
+  }
+
+  .page__title {
+    font-size: 26pt;
+  }
+
+  .label,
+  .mono {
+    font-size: 7.5pt;
+  }
+
+  .cv-head {
+    grid-template-columns: 29mm 1fr;
+    gap: 7mm;
+  }
+
+  .cv-head__photo {
+    max-inline-size: 29mm;
+  }
+
+  .cv__role {
+    font-size: 11.5pt;
+    margin-top: 1mm;
+  }
+
+  .cv__contact {
+    gap: 1mm 6mm;
+    margin-top: 3.5mm;
+    font-size: 8.5pt;
+  }
+
+  .cv-entry {
+    grid-template-columns: 33mm 1fr;
+    gap: 5mm;
+    padding-block: 2.4mm;
+  }
+
+  .cv-entry__title {
+    font-size: 10.8pt;
+  }
+
+  .cv-entry__org,
+  .cv-entry__blurb,
+  .cv-entry__points,
+  .cert__issuer {
+    font-size: 8.8pt;
+  }
+
+  .cv-entry__points {
+    margin-top: 1.5mm;
+  }
+
+  .cv-entry__points li {
+    margin-bottom: 0.9mm;
+  }
+
+  .cv-entry__blurb,
+  .cv-entry__tags {
+    margin-top: 1.3mm;
+  }
+
+  .prose,
+  .lede,
+  .summary {
+    font-size: 9.4pt;
+    line-height: 1.5;
+    max-width: 100%;
+  }
+
+  .cv-skills,
+  .cv-two {
+    gap: 6mm;
+  }
+
+  .cv-skills__title,
+  .edu__degree {
+    font-size: 9.8pt;
+    padding-bottom: 1.1mm;
+    margin-bottom: 1.7mm;
+  }
+
+  .cv-skills__list {
+    gap: 0.7mm;
+    font-size: 8.5pt;
+  }
+
+  .cert__name {
+    font-size: 9.8pt;
+  }
+
+  .certs .cv-entry {
+    padding-block: 1.5mm;
+  }
+
+  .lang {
+    padding-bottom: 1.1mm;
+  }
+
+  .lang__name {
+    font-size: 10.4pt;
   }
 
   .reveal {
@@ -481,5 +648,11 @@ body > * {
 
   a {
     text-decoration: none;
+  }
+
+  /* Links are real annotations in the PDF, so spelling the URL out in
+     parentheses is redundant and clutters the page. */
+  .print-url a[href^='http']::after {
+    content: none;
   }
 }
