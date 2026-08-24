@@ -398,6 +398,17 @@ body > * {
 */
 @media print {
   /*
+    Without an explicit @page the export inherits whatever the browser's print
+    dialog happens to default to, which is usually cramped and varies per
+    machine. Fixing it here means "Save as PDF" from /cv/ produces the same,
+    properly padded document for everyone.
+  */
+  @page {
+    size: A4;
+    margin: 18mm 17mm 19mm;
+  }
+
+  /*
     All four selectors are listed deliberately. The light-mode block uses
     `:root:not([data-theme])`, which outranks a bare `:root` on specificity —
     so overriding only `:root` here would leave brass and parchment leaking

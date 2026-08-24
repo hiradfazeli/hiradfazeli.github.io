@@ -13,7 +13,7 @@
  * Run with `npm run cv:pdf`.
  */
 
-import { execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,7 +95,7 @@ const workRows = PROJECTS.map(
       <p class="org">${esc(p.role)}</p>
       <p class="text">${esc(p.blurb)}</p>
       <p class="tags mono">${esc(p.tags.join(' · '))}${
-        p.href ? ` &mdash; <span class="url">${esc(host(p.href))}</span>` : ''
+        p.href ? ` &mdash; <a class="url" href="${p.href}">${esc(host(p.href))}</a>` : ''
       }</p>
     </div>
   </article>`,
@@ -128,7 +128,9 @@ const certRows = CERTIFICATIONS.map(
   <article class="entry tight">
     <div class="meta"><span class="mono">${esc(c.earned)}</span></div>
     <div class="body">
-      <h3 class="cert">${esc(c.name)}${c.identifier ? `<span class="mono accent"> · ${esc(c.identifier)}</span>` : ''}</h3>
+      <h3 class="cert">${
+        c.url ? `<a href="${c.url}">${esc(c.name)}</a>` : esc(c.name)
+      }${c.identifier ? `<span class="mono accent"> · ${esc(c.identifier)}</span>` : ''}</h3>
       <p class="org">${esc(c.issuer)}${
         c.expires ? `<span class="mono accent"> · valid to ${esc(c.expires)}</span>` : ''
       }</p>
@@ -155,17 +157,45 @@ const html = `<!doctype html>
 :root{
   --paper:#f6f2e9; --ink:#1a1c17; --muted:#5c594e; --brass:#7a5c2e; --rule:#ddd5c3;
 }
-@page{ size:A4; margin:13mm 13mm 14mm; }
+/*
+  margin:0 is deliberate. Chrome only paints backgrounds inside the page's
+  content box, so ANY @page margin leaves a white band at the paper edge that
+  no background, fixed layer or printBackground flag can fill. With the margin
+  at zero the sheet itself is the content box, so the parchment reaches the
+  edge — and the padding is put back by the table spacers below, which browsers
+  repeat and reserve space for on every page.
+*/
+@page{ size:A4; margin:0; }
 *{box-sizing:border-box;margin:0}
-html,body{background:var(--paper)}
+/*
+  The colour hint has to sit on the ROOT element. The root background is what
+  propagates to the page canvas, and the canvas is what covers the margin area —
+  body only ever covers the box inside the margins. Putting print-color-adjust
+  on body alone is why the margins printed white while the content sat on
+  parchment.
+*/
+html{background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{
+  background:var(--paper);
   color:var(--ink); font-family:'InterV',system-ui,sans-serif;
   font-size:9.3pt; line-height:1.5;
   -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
 h1,h2,h3{font-family:'Caslon',Georgia,serif;font-weight:400;line-height:1.12}
 a{color:var(--brass);text-decoration:none}
+.url{color:var(--brass)}
 .plain,.list{list-style:none;padding:0;margin:0}
+
+/* Print-margin scaffold: thead/tfoot are repeated on every printed page AND
+   reserve their height, which is the only dependable way to keep a top and
+   bottom margin on continuation pages once @page margin is zero. */
+.sheet{width:100%;border-collapse:collapse}
+.sheet td{padding:0}
+.pad-top{height:16mm}
+.pad-bot{height:16mm}
+/* Must be td.content: a bare .content loses to .sheet td on specificity,
+   which silently left the text running to the paper edge. */
+.sheet td.content{padding:0 16mm}
 .mono{font-family:'MonoV',ui-monospace,monospace;font-size:7.5pt;letter-spacing:.03em;color:var(--muted)}
 .accent{color:var(--brass)}
 
@@ -213,6 +243,10 @@ a{color:var(--brass);text-decoration:none}
 .lang{font-family:'Caslon',Georgia,serif;font-size:10.4pt;color:var(--ink)}
 </style></head>
 <body>
+<table class="sheet">
+<thead><tr><td><div class="pad-top"></div></td></tr></thead>
+<tfoot><tr><td><div class="pad-bot"></div></td></tr></tfoot>
+<tbody><tr><td class="content">
 
 <header class="head">
   <img class="photo" src="data:image/png;base64,${photo}" alt="">
@@ -235,6 +269,7 @@ a{color:var(--brass);text-decoration:none}
   </div>
 </section>
 
+</td></tr></tbody></table>
 </body></html>`;
 
 const htmlPath = resolve(buildDir, 'cv.html');
@@ -257,18 +292,84 @@ if (!chrome) {
   process.exit(1);
 }
 
-execFileSync(
+/*
+  Printed over the DevTools protocol rather than with --print-to-pdf, because
+  that flag gives no way to ask for backgrounds. printBackground:true is what
+  makes the parchment reach the paper edge; preferCSSPageSize:true keeps the
+  @page size and margins declared in the stylesheet authoritative.
+*/
+const port = 9333 + (process.pid % 300);
+const child = spawn(
   chrome,
   [
     '--headless',
     '--disable-gpu',
     '--no-first-run',
-    '--no-pdf-header-footer',
-    `--print-to-pdf=${outPdf}`,
-    pathToFileURL(htmlPath).href,
+    '--no-default-browser-check',
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${resolve(buildDir, 'chrome-profile')}`,
+    'about:blank',
   ],
-  { stdio: 'ignore' },
+  { stdio: 'ignore', detached: false },
 );
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function cdp() {
+  let info;
+  for (let i = 0; i < 60; i++) {
+    try {
+      info = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+      break;
+    } catch {
+      await sleep(250);
+    }
+  }
+  if (!info) throw new Error('Chrome did not expose a debugging port in time');
+
+  const ws = new WebSocket(info.webSocketDebuggerUrl);
+  const pending = new Map();
+  let id = 0;
+  await new Promise((res, rej) => {
+    ws.addEventListener('open', res);
+    ws.addEventListener('error', rej);
+  });
+  ws.addEventListener('message', (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) {
+      const p = pending.get(m.id);
+      pending.delete(m.id);
+      m.error ? p.reject(new Error(JSON.stringify(m.error))) : p.resolve(m.result);
+    }
+  });
+  const send = (method, params = {}) =>
+    new Promise((res, rej) => {
+      const i = ++id;
+      pending.set(i, { resolve: res, reject: rej });
+      ws.send(JSON.stringify({ id: i, method, params }));
+    });
+
+  await send('Page.enable');
+  await send('Page.navigate', { url: pathToFileURL(htmlPath).href });
+  // Fonts are embedded as base64, so this is decode time, not network time.
+  await sleep(2500);
+
+  const { data } = await send('Page.printToPDF', {
+    printBackground: true,
+    preferCSSPageSize: true,
+    displayHeaderFooter: false,
+    scale: 1,
+  });
+
+  writeFileSync(outPdf, Buffer.from(data, 'base64'));
+  ws.close();
+}
+
+try {
+  await cdp();
+} finally {
+  child.kill();
+}
 
 const bytes = readFileSync(outPdf).length;
 console.log(`Wrote ${outPdf}  (${(bytes / 1024).toFixed(0)} KB)`);
