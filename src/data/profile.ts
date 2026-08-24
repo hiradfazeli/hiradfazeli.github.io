@@ -242,6 +242,16 @@ export const PROJECTS: Project[] = [
     featured: true,
   },
   {
+    slug: 'calvary-chapel-persia',
+    name: 'Calvary Chapel Persia',
+    period: '2026',
+    role: 'Web design',
+    blurb:
+      'Website design for a Bible-teaching ministry in Tbilisi publishing in English and Persian — articles, video studies and topic collections, with the whole layout mirroring between left-to-right and right-to-left.',
+    tags: ['Web design', 'UI design', 'Bilingual EN/FA', 'RTL layout'],
+    href: 'https://calvarychapelofpersia.org/',
+  },
+  {
     slug: 'rancho-gardabani',
     name: 'Rancho Gardabani',
     period: '2026',
