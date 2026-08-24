@@ -41,6 +41,7 @@ export function personNode(imageUrl: string) {
     jobTitle: PERSON.jobTitle,
     description: PERSON.summary,
     email: `mailto:${PERSON.email}`,
+    telephone: PERSON.phones.map((p) => p.href),
     birthDate: PERSON.birth.date,
     birthPlace: {
       '@type': 'Place',

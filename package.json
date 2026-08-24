@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "og": "node scripts/generate-og.mjs"
+    "og": "node scripts/generate-og.mjs",
+    "cv:pdf": "node scripts/make-cv-pdf.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",

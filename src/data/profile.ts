@@ -41,6 +41,14 @@ export const PERSON = {
   metaSummary:
     'Founder of ZEEberton, a live map for pet owners. Microsoft Certified Azure Administrator (AZ-104) with 6+ years in network operations.',
   email: 'hiradfazeli@zeeberton.com',
+  /**
+   * Public on the site, by Hirad's explicit decision. Labelled by country
+   * because he is reachable on both and callers need to know which is which.
+   */
+  phones: [
+    { label: 'Georgia', display: '+995 591 100 920', href: '+995591100920' },
+    { label: 'Armenia', display: '+374 91 100 924', href: '+37491100924' },
+  ],
   location: {
     city: 'Yerevan',
     country: 'Armenia',

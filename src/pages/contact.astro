@@ -15,7 +15,7 @@ const openTo = [
   },
   {
     title: 'ZEEberton partnerships',
-    body: 'Vets, groomers, pet shops and dog-friendly places who want to be on the map — or anyone who wants into the beta.',
+    body: 'Vets, groomers, pet shops and dog-friendly places who want to be on the map — the app is live on Google Play.',
   },
 ];
 
@@ -29,7 +29,7 @@ const schema = [
     '@id': 'https://hiradfazeli.github.io/contact/#webpage',
     url: 'https://hiradfazeli.github.io/contact/',
     name: 'Contact Hirad Fazeli',
-    description: 'Get in touch with Hirad Fazeli — email and professional profiles.',
+    description: 'Get in touch with Hirad Fazeli — email, phone and professional profiles.',
     about: personRef,
   },
 ];
@@ -37,7 +37,7 @@ const schema = [
 
 <BaseLayout
   title="Contact Hirad Fazeli"
-  description="Get in touch with Hirad Fazeli — founder of ZEEberton and Microsoft Certified Azure Administrator, based in Yerevan, Armenia."
+  description="Get in touch with Hirad Fazeli — founder of ZEEberton and Microsoft Certified Azure Administrator. Email, phone and profiles."
   schema={schema}
 >
   <section class="hero">
@@ -54,6 +54,17 @@ const schema = [
         <span class="mail__label label">Email</span>
         <span class="mail__value">{PERSON.email}</span>
       </a>
+
+      <ul class="phones list-plain">
+        {
+          PERSON.phones.map((p) => (
+            <li>
+              <span class="phones__k label">{p.label}</span>
+              <a class="phones__v" href={`tel:${p.href}`}>{p.display}</a>
+            </li>
+          ))
+        }
+      </ul>
 
       <p class="mono hero__loc">
         Based in {PERSON.location.display} &middot; usually replies within a day or two
@@ -154,6 +165,33 @@ const schema = [
     font-size: var(--step-2);
     line-height: 1.15;
     word-break: break-word;
+  }
+
+  .phones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .phones__k {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .phones__v {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    text-decoration: none;
+    /* Real tap target on a phone, where this link matters most. */
+    display: inline-block;
+    padding-block: 0.3rem;
+    transition: color 0.25s var(--ease);
+  }
+
+  .phones__v:hover,
+  .phones__v:focus-visible {
+    color: var(--brass);
   }
 
   .hero__loc {

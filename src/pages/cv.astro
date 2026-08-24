@@ -39,6 +39,13 @@ const schema = [
 
     <ul class="cv__contact list-plain print-url">
       <li><a class="u" href={`mailto:${PERSON.email}`}>{PERSON.email}</a></li>
+      {
+        PERSON.phones.map((p) => (
+          <li>
+            <a class="u" href={`tel:${p.href}`}>{p.display}</a>
+          </li>
+        ))
+      }
       <li class="mono">{PERSON.location.display}</li>
       {
         PERSON.links.map((l) => (

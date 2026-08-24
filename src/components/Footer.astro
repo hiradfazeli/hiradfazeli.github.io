@@ -26,6 +26,13 @@ const year = new Date().getFullYear();
       <p>
         <a class="u" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
       </p>
+      {
+        PERSON.phones.map((p) => (
+          <p>
+            <a class="u" href={`tel:${p.href}`}>{p.display}</a>
+          </p>
+        ))
+      }
       <p class="mono">{PERSON.location.display}</p>
     </div>
 
