@@ -178,19 +178,6 @@ export const EXPERIENCE: Role[] = [
     ],
   },
   {
-    title: 'Trainer — Wireshark / WCNA',
-    org: 'adminportal.ir',
-    location: 'Tehran, Iran',
-    start: 'February 2018',
-    end: 'April 2018',
-    startISO: '2018-02',
-    endISO: '2018-04',
-    points: [
-      'Created and delivered 350 minutes of professional Wireshark video training for working network engineers.',
-      'Designed and structured the full curriculum and all supporting material.',
-    ],
-  },
-  {
     title: 'Call Center Specialist',
     org: 'Rasane Network',
     location: 'Tehran, Iran',
