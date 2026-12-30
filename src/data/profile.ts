@@ -240,7 +240,7 @@ export const PROJECTS: Project[] = [
   {
     slug: 'zeeberton',
     name: 'ZEEberton',
-    period: '2026 — Present',
+    period: 'May 2026 — Present',
     role: 'Founder',
     blurb:
       'A map-first social network that puts dog and cat owners on a live map so they can plan walks, form packs and catch lost-pet alerts in their neighbourhood. Founded and run solo.',
