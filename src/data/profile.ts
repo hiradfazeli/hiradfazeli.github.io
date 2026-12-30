@@ -111,6 +111,19 @@ export type Role = {
 
 export const EXPERIENCE: Role[] = [
   {
+    title: 'Game Presenter',
+    org: 'Evolution Gaming',
+    location: 'Yerevan, Armenia',
+    start: 'December 2026',
+    end: 'Present',
+    startISO: '2026-12',
+    current: true,
+    points: [
+      'Led live game sessions in English for a global audience, keeping every round error-free and every player looked after, on camera and in real time.',
+      'Worked to strict operational procedure in a heavily monitored, zero-tolerance-for-error environment.',
+    ],
+  },
+  {
     title: 'Founder',
     org: 'ZEEberton',
     location: 'Yerevan, Armenia',
