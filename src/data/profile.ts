@@ -119,8 +119,8 @@ export const EXPERIENCE: Role[] = [
     startISO: '2026-12',
     current: true,
     points: [
-      'Led live game sessions in English for a global audience, keeping every round error-free and every player looked after, on camera and in real time.',
-      'Worked to strict operational procedure in a heavily monitored, zero-tolerance-for-error environment.',
+      'Back to Evolution Gaming after a 1.5-year break to resume my career in iGaming, now presenting live game sessions in English for a global audience, again!',
+      'Bringing my experience from the Georgia studio to the Yerevan studio, keeping every round error-free and every player looked after, on camera and in real time.',
     ],
   },
   {
