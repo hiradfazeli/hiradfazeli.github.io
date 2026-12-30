@@ -86,40 +86,6 @@ const schema = [
     <p class="prose">{PERSON.summary}</p>
   </section>
 
-  {/* ------------------------------------------------------------ selected work */}
-  <section class="section wrap" aria-labelledby="work">
-    <div class="section-head">
-      <h2 id="work">Selected work</h2>
-      <p class="label">{PROJECTS.length} projects</p>
-    </div>
-
-    {
-      PROJECTS.map((project, i) => (
-        <article class="cv-entry work-print reveal">
-          <div class="cv-entry__when">
-            <p class="mono cv-entry__num">{String(i + 1).padStart(2, '0')}</p>
-            <p class="mono">{project.period}</p>
-          </div>
-
-          <div class="cv-entry__what">
-            <h3 class="cv-entry__title">
-              {project.href ? (
-                <a class="u" href={project.href} target="_blank" rel="noopener">
-                  {project.name}
-                </a>
-              ) : (
-                project.name
-              )}
-            </h3>
-            <p class="cv-entry__org">{project.role}</p>
-            <p class="cv-entry__blurb">{project.blurb}</p>
-            <p class="cv-entry__tags mono">{project.tags.join(' · ')}</p>
-          </div>
-        </article>
-      ))
-    }
-  </section>
-
   {/* --------------------------------------------------------------- experience */}
   <section class="section wrap" aria-labelledby="experience">
     <div class="section-head">
@@ -148,6 +114,40 @@ const schema = [
                 <li>{p}</li>
               ))}
             </ul>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  {/* ------------------------------------------------------------ selected work */}
+  <section class="section wrap" aria-labelledby="work">
+    <div class="section-head">
+      <h2 id="work">Selected work</h2>
+      <p class="label">{PROJECTS.length} projects</p>
+    </div>
+
+    {
+      PROJECTS.map((project, i) => (
+        <article class="cv-entry work-print reveal">
+          <div class="cv-entry__when">
+            <p class="mono cv-entry__num">{String(i + 1).padStart(2, '0')}</p>
+            <p class="mono">{project.period}</p>
+          </div>
+
+          <div class="cv-entry__what">
+            <h3 class="cv-entry__title">
+              {project.href ? (
+                <a class="u" href={project.href} target="_blank" rel="noopener">
+                  {project.name}
+                </a>
+              ) : (
+                project.name
+              )}
+            </h3>
+            <p class="cv-entry__org">{project.role}</p>
+            <p class="cv-entry__blurb">{project.blurb}</p>
+            <p class="cv-entry__tags mono">{project.tags.join(' · ')}</p>
           </div>
         </article>
       ))
