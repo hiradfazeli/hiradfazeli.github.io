@@ -119,7 +119,7 @@ export const EXPERIENCE: Role[] = [
     startISO: '2026-12',
     current: true,
     points: [
-      'Back to Evolution Gaming after a 1.5-year break to resume my career in iGaming, now presenting live game sessions in English for a global audience, again!',
+      'Back to Evolution Gaming after a 1.5-year break to resume my career in iGaming, now presenting live game sessions in English for a global audience again!',
       'Bringing my experience from the Georgia studio to the Yerevan studio, keeping every round error-free and every player looked after, on camera and in real time.',
     ],
   },
@@ -132,7 +132,7 @@ export const EXPERIENCE: Role[] = [
     startISO: '2026-05',
     current: true,
     points: [
-      'Founded and run a map-first social network for pet owners — a live map that helps neighbours meet for walks and playdates, form packs, and raise lost-pet alerts.',
+      'Founded and run a map-first social network for pet owners — a live map that helps neighbors meet for walks and playdates, form packs, and raise lost-pet alerts.',
       'Own the product end to end as a single-person team — roadmap, design direction, release schedule, support and day-to-day operations.',
       'Launched on Google Play and localised into multiple languages for an international audience.',
       'Run go-to-market directly — positioning, store presence, pricing, and partnerships with vets, groomers and pet businesses.',
@@ -148,7 +148,7 @@ export const EXPERIENCE: Role[] = [
     endISO: '2025-07',
     points: [
       'Led live game sessions in English for a global audience, keeping every round error-free and every player looked after, on camera and in real time.',
-      'Worked to strict operational procedure in a heavily monitored, zero-tolerance-for-error environment.',
+      'Worked to strict operational procedures in a heavily monitored, zero-tolerance-for-error environment.',
     ],
   },
   {
